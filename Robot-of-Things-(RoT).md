@@ -1,5 +1,4 @@
-# Robot of Things (RoT)
-## Description
+# Description
 Code and documentation for my personal experimental robot.
 
 The robot is based on a remote control car base and mostly uses parts I already had (things).
@@ -17,7 +16,7 @@ Ackermann message | https://github.com/ros-drivers/ackermann_msgs | ROS Ackerman
 
 The robot also integrates with Amazon Alexa (https://developer.amazon.com/alexa) but this is through integration with the AWS RoboMaker software with a custom python script [!alexaop.py](/catkin_ws/rot/scripts/alexaop.py)
 
-## Overview
+# Overview
 This robot is a personal projct to test robotics, deap learning and vision processing systems. I've shared the code here to help others in their learning of robotics and so others can give me feedback.
 
 The robot is based on ROS (http://ros.org) the Robot Operating System. It uses many other people code either as packages or as modified source. I strive to credit the original authors where possible but sometimes miss one. If you notice any code not attributed to it's authore please let me know.
@@ -34,42 +33,42 @@ While making this robot I have used many online sites for information. In no par
 **Adafruit** - https://www.adafruit.com/
 **Sparkfun Electronics** - https://www.sparkfun.com/
 
-## Controller and Sensors Overview
+# Controller and Sensors Overview
 A short cli of RoT running:
 https://youtu.be/b_HMtGfrs7E
 ![Controller Overview](/documentation/RoT-overview.png)
 PDF: [RoT-overview.pdf](/documentation/pdf/RoT-overview.pdf)
 
-### Messages and Transforms
+## Messages and Transforms
 
-#### ROS Message Graph View
+### ROS Message Graph View
 ![ROS ](/documentation/rosgraph.png)
 ROS Command: rqt_graph
 
-#### Frames
+### Frames
 ![Frames Tree](/documentation/frames.png)
 PDF: [frames.pdf](/documentation/pdf/frames.pdf)
 
 ROS Command: view_frames
 
-#### Transform Tree
+### Transform Tree
 ![Transform Tree](/documentation/tf_tree.png)
 ROS Command: rqt_tf_tree
 
-#### Robot Model (URDF)
+### Robot Model (URDF)
 ![URDF Tree PDF](/documentation/urdf.png)
 ODF: [urdf.pdf](/documentation/pdf/urdf.pdf)
 
 ROS Command: urdf_to_graphiz ~/catkin_ws/src/rot/urdf/rot.urdf
 
-### Rviz
+## Rviz
 ![Rviz with the Teleop terminal](/documentation/RoT-rviz.png)
 A short clip of RoT running in the Rviz application on Youtube.
 https://youtu.be/lAinIkkNIuQ
 Another with the stereo images and disparity (depth) map image.
 https://youtu.be/ZktRqChj550
 
-### RoTVision
+## RoTVision
 The RoTVision board processes the stereo images from the cameras. It consists of a Raspberry Pi Compute Module CM3b+ (16Gb) with stereo cameras. I used a USB hub with an Ethernet connection to connect it to the Odroid XU4.  
 
 The board is loaded with Raspbian Stretch and I've compiled ROS Melodic (headless) and OpenCV 4.0.1. ROS includes the sensor_msgs and cv_bridge modules to communicate with ROS.
@@ -85,7 +84,7 @@ You'll also need to source the ROS setup script
 
 source /opt/ros/melodic/setup.bash
 
-### Stereo Cameras and Depth for RotVision
+## Stereo Cameras and Depth for RotVision
 StereoVision is used to collect the calibration images and use them to determine the calibration matrices.
 
     **This utility cannot be used to view the disparity or point-cloud images as it is not compatible with OpenCV 3.x and higher for other than calibration.
@@ -109,20 +108,20 @@ Run the command below to create the calibration matrices in the folder: _/home/*
 
     calibrate_cameras --rows 6 --columns 9 --square-size 25.4 --show-chessboards ~/images/ ~/calibration/
 
-### Amazon Alexa Integration
+## Amazon Alexa Integration
 
 The Amazon Alexa integration is performed using an Alexa Skill (custom personal, not public). An invocation model is set up for the skill that translates utterances (control sentences) into predefined control messages that get sent to a custom [!AWS Lamba](https://aws.amazon.com/lambda/) function. This function translates the Amazon Alexa messages into a format identical to the [!AWS LEX](https://aws.amazon.com/lex/) format that the robot already processes in the code supplied with the AWS RoboMaker [!LEX ROS package](https://github.com/aws-robotics/lex-ros1). The message is placed on the [!AWS SQS simple queue service](https://aws.amazon.com/sqs/) ready for the robot to pick up and act on. The queue does not keep messages more than 60 seconds to ensure messages are relatively new.
 
 Video of RoT being controlled via the Amazon Alexa services using the custom skill.
 https://youtu.be/6S--BAtG19I
 
-### Connecting the network between the boards (RoT and RoTVision)
+## Connecting the network between the boards (RoT and RoTVision)
 
 The two boards need to talk to each other and the RoT Vision board needs to talk to the internet for updates etc through the RoT board or if its connected to my home network automatically switch to that for internet access.
 
 I've implemented the robot network by having the RoTVision board default to the home network using DHCP. If it can't find that it drops back to a static IP that's connected to the RoT controller board (the normal mode of operation).
 
-#### The Router ####
+### The Router
 The RoT controller (Odroid XU4) is the network router for the robot. I've implemented the ethernet connections as follows:
     
     Eth0 is the external network gateway (USB Ethernet connection)
@@ -214,7 +213,7 @@ Disable and re-enable ufw to apply the changes:
 
 IP Masquerading should now be enabled. You can also add any additional FORWARD rules to the /etc/ufw/before.rules. It is recommended that these additional rules be added to the ufw-before-forward chain.
 
-####RoTVision IP Configuration####
+### RoTVision IP Configuration
 On the RoTVision board (Raspberry Pi Compute) with Raspbian Stretch installed Eth0 is the network interface to route through and we'll make it's IP Address 10.1.0.2. The Odroid is 10.1.0.1.
 
 Open the configuration file:
@@ -248,19 +247,19 @@ You may need to manually add a static default gateway route.
 
     sudo route add default gw 10.1.0.1
 
-####RoTVision Stereo Camera Configuration####
+### RoTVision Stereo Camera Configuration
 The stereo cameras on the Raspberry Pi Compute Module has a special configuration to get the camera to work together detailed on the Raspberry Pi site:
 
     https://www.raspberrypi.org/documentation/hardware/computemodule/cmio-camera.md
 
-####Configure Audio to output to Teensy and USB Audio device####
+### Configure Audio to output to Teensy and USB Audio device
 Initialise the "Simultaneous" audio output.
 
 In the /etc/pulse/default.pa set:
 
     set-default-sink combined
 
-####Automatically Start ROS on Boot####
+### Automatically Start ROS on Boot
 Install robot_upstart and configure it to run the specified launch file at startup.
 
 **Note**
@@ -276,11 +275,11 @@ To uninstall run:
 
     rosrun robot_upstart uninstall rot
 
-## Current Issues
+# Current Issues
 1. The point cloud implementation works but is not scaled to real world units.
 2. The combined audio is not working when started automatically with robot_upstart.
 
-## TODO
+# TODO
 - [ ] Complete the readme (this document)
 - [x] Check the controller transformations
 - [x] Fix the URDF mapping to RoT messages
